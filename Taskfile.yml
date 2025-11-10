@@ -206,46 +206,118 @@ tasks:
         echo "✅ Pulumi configured for project $GCP_PROJECT_ID in region {{.GCP_REGION}}"
 
   pulumi:preview:
-    desc: Preview Pulumi changes
+    desc: Preview Pulumi changes (use STACK=name to specify stack)
     dir: infra
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - pipenv run pulumi preview
+      - |
+        {{if .STACK}}
+        pipenv run pulumi preview --stack {{.STACK}}
+        {{else}}
+        pipenv run pulumi preview
+        {{end}}
 
   pulumi:up:
-    desc: Deploy infrastructure with Pulumi (auto-approve with refresh)
+    desc: Deploy infrastructure with Pulumi (auto-approve with refresh, use STACK=name)
     dir: infra
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - pipenv run pulumi up --yes --refresh
+      - |
+        {{if .STACK}}
+        pipenv run pulumi up --yes --refresh --stack {{.STACK}}
+        {{else}}
+        pipenv run pulumi up --yes --refresh
+        {{end}}
 
   pulumi:up-safe:
-    desc: Deploy infrastructure with Pulumi (manual approval, for production)
+    desc: Deploy infrastructure with Pulumi (manual approval, for production, use STACK=name)
     dir: infra
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - pipenv run pulumi up --refresh
+      - |
+        {{if .STACK}}
+        pipenv run pulumi up --refresh --stack {{.STACK}}
+        {{else}}
+        pipenv run pulumi up --refresh
+        {{end}}
 
   pulumi:destroy:
-    desc: Destroy infrastructure with Pulumi (with confirmation)
+    desc: Destroy infrastructure with Pulumi (with confirmation, use STACK=name)
     dir: infra
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - pipenv run pulumi destroy --refresh
+      - |
+        {{if .STACK}}
+        pipenv run pulumi destroy --refresh --stack {{.STACK}}
+        {{else}}
+        pipenv run pulumi destroy --refresh
+        {{end}}
 
   pulumi:destroy-yes:
-    desc: Destroy infrastructure with Pulumi (auto-approve, DANGEROUS)
+    desc: Destroy infrastructure with Pulumi (auto-approve, DANGEROUS, use STACK=name)
     dir: infra
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - pipenv run pulumi destroy --yes --refresh
+      - |
+        {{if .STACK}}
+        pipenv run pulumi destroy --yes --refresh --stack {{.STACK}}
+        {{else}}
+        pipenv run pulumi destroy --yes --refresh
+        {{end}}
 
   pulumi:refresh:
-    desc: Refresh Pulumi state
+    desc: Refresh Pulumi state (use STACK=name to specify stack)
     dir: infra
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - pipenv run pulumi refresh
+      - |
+        {{if .STACK}}
+        pipenv run pulumi refresh --stack {{.STACK}}
+        {{else}}
+        pipenv run pulumi refresh
+        {{end}}
 
   pulumi:output:
-    desc: Show Pulumi stack outputs
+    desc: Show Pulumi stack outputs (use STACK=name to specify stack)
     dir: infra
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - pipenv run pulumi stack output
+      - |
+        {{if .STACK}}
+        pipenv run pulumi stack output --stack {{.STACK}}
+        {{else}}
+        pipenv run pulumi stack output
+        {{end}}
+
+  pulumi:stack-rm:
+    desc: Remove a Pulumi stack (use STACK=name, with confirmation)
+    dir: infra
+    vars:
+      STACK: '{{.STACK | default "dev"}}'
+    cmds:
+      - |
+        echo "⚠️  WARNING: This will permanently delete the stack '{{.STACK}}'"
+        echo "   All stack configuration and history will be removed."
+        echo ""
+        pipenv run pulumi stack rm {{.STACK}}
+
+  pulumi:stack-rm-yes:
+    desc: Remove a Pulumi stack without confirmation (use STACK=name, DANGEROUS)
+    dir: infra
+    vars:
+      STACK: '{{.STACK | default "dev"}}'
+    cmds:
+      - |
+        echo "⚠️  Removing stack '{{.STACK}}' without confirmation..."
+        pipenv run pulumi stack rm {{.STACK}} --yes
+        echo "✅ Stack '{{.STACK}}' removed"
 
   # GCP Authentication
   gcp:auth:

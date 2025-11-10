@@ -36,11 +36,15 @@ Documentation is organized by levels:
   - Multiple environments
 
 ### Level 3: Reference (Lookup)
-- **[infra/README.md](infra/README.md)** - Pulumi documentation
-  - Pulumi commands
-  - Code patterns
-  - GCP resource examples
-  - API reference
+- **[docs/PULUMI_TASKS.md](docs/PULUMI_TASKS.md)** - Pulumi tasks reference
+  - All available Pulumi commands
+  - Stack parameter usage
+  - Common workflows
+  - Best practices
+- **[infra/README.md](infra/README.md)** - Pulumi infrastructure code
+  - Code structure
+  - Adding new resources
+  - Development guidelines
 
 ### Level 4: Contributing
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** - How to contribute
