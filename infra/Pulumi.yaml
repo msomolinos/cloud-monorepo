@@ -1,0 +1,3 @@
+name: cloud-monorepo-infra
+runtime: python
+description: GCP Infrastructure as Code with Pulumi

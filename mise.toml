@@ -1,0 +1,20 @@
+# mise.toml - Development environment configuration
+# Install mise from: https://mise.jdx.dev/
+
+[tools]
+# Python tooling
+python = "3.12" # gsutil requires 3.9-3.13 (recommended 3.12)
+pipx = "latest"  # For installing Python CLI tools globally
+pre-commit = "latest"  # Git hooks for code quality
+
+# Go tooling
+go = "1.25"
+
+# Pulumi for infrastructure as code
+pulumi = "latest"
+
+# Google Cloud SDK CLI
+gcloud = "latest"
+
+# Taskfile.dev
+task = "latest"

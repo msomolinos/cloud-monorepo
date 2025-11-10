@@ -1,0 +1,26 @@
+## Infra
+## Pipenv
+infra/Pipfile.lock
+infra/.venv/
+
+## Pulumi
+infra/*.pyc
+infra/venv/
+infra/__pycache__/
+
+# Pulumi stack configs with KMS encryption are SAFE to commit
+# Only exclude if using passphrase provider
+# infra/Pulumi.*.yaml  # Uncomment if using passphrase provider
+
+## Backend configuration (contains GCS bucket info)
+infra/.pulumi-backend.env
+.pulumi-backend.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store

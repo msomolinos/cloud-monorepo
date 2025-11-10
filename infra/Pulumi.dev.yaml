@@ -1,0 +1,5 @@
+config:
+  gcp:project: pulumi-cloud-monorepo
+  gcp:region: us-central1
+secretsprovider: gcpkms://projects/pulumi-cloud-monorepo/locations/us-central1/keyRings/pulumi-secrets/cryptoKeys/pulumi-encryption-key
+encryptedkey: CiQAHQX2QvG/o5e1TKrEJz8VtA0Y4u5Otgwy92zdhXGQnUYcL/MSSQB4gvuc+AOh1xUyFlmGRtCbFclXurYwP+Qi5xdZofst/TZERc3/LwCoqdHSkeRIzpiPpsFXIRmppRjTtaLS/Kl7zXV38qd3yUo=
