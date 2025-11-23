@@ -1,0 +1,301 @@
+version: '3'
+
+# Taskfile for Backend API (Go)
+# Run: task --list to see all available tasks
+
+vars:
+  PORT: '{{.PORT | default "8080"}}'
+  BIN_NAME: 'api'
+  BIN_DIR: 'bin'
+
+tasks:
+  default:
+    desc: Show available backend API tasks
+    cmds:
+      - task --list
+
+  # Build tasks
+  build:
+    desc: Build the Go backend API binary
+    cmds:
+      - |
+        echo "🔨 Building backend API..."
+        mkdir -p {{.BIN_DIR}}
+        go build -o {{.BIN_DIR}}/{{.BIN_NAME}} main.go
+        echo "✅ Binary built: {{.BIN_DIR}}/{{.BIN_NAME}}"
+
+  build:clean:
+    desc: Clean build artifacts
+    cmds:
+      - |
+        echo "🧹 Cleaning build artifacts..."
+        rm -rf {{.BIN_DIR}}
+        echo "✅ Build artifacts cleaned"
+
+  # Run tasks
+  run:
+    desc: Run the Go backend API server (use PORT=3000 to set custom port)
+    vars:
+      PORT: '{{.PORT | default "8080"}}'
+    cmds:
+      - |
+        echo "🚀 Starting backend API on port {{.PORT}}..."
+        PORT={{.PORT}} go run main.go
+
+  run:build:
+    desc: Build and run the backend API (use PORT=3000 to set custom port)
+    vars:
+      PORT: '{{.PORT | default "8080"}}'
+    cmds:
+      - task: build
+      - |
+        echo "🚀 Starting backend API on port {{.PORT}}..."
+        PORT={{.PORT}} ./{{.BIN_DIR}}/{{.BIN_NAME}}
+
+  # Development tasks
+  dev:
+    desc: Run the API in development mode (use PORT=3000 to set custom port)
+    vars:
+      PORT: '{{.PORT | default "8080"}}'
+    cmds:
+      - |
+        if command -v air &> /dev/null; then
+          echo "🔄 Running with air (auto-reload) on port {{.PORT}}..."
+          PORT={{.PORT}} air
+        else
+          echo "🚀 Running with go run on port {{.PORT}}..."
+          echo "💡 Tip: Install air for auto-reload: go install github.com/cosmtrek/air@latest"
+          PORT={{.PORT}} go run main.go
+        fi
+
+  # Test tasks
+  test:
+    desc: Run all Go tests
+    cmds:
+      - |
+        echo "🧪 Running tests..."
+        go test -v ./...
+
+  test:coverage:
+    desc: Run tests with coverage report
+    cmds:
+      - |
+        echo "🧪 Running tests with coverage..."
+        go test -v -coverprofile=coverage.out ./...
+        go tool cover -html=coverage.out -o coverage.html
+        echo "✅ Coverage report generated: coverage.html"
+        echo "📊 Coverage summary:"
+        go tool cover -func=coverage.out | tail -1
+
+  test:watch:
+    desc: Run tests in watch mode (requires entr or similar)
+    cmds:
+      - |
+        if command -v entr &> /dev/null; then
+          echo "👀 Watching for changes and running tests..."
+          find . -name "*.go" | entr -r go test ./...
+        else
+          echo "❌ entr not found. Install it for watch mode:"
+          echo "   macOS: brew install entr"
+          echo "   Linux: sudo apt-get install entr"
+          exit 1
+        fi
+
+  # Code quality tasks
+  fmt:
+    desc: Format Go code
+    cmds:
+      - |
+        echo "✨ Formatting Go code..."
+        go fmt ./...
+        echo "✅ Code formatted"
+
+  fmt:check:
+    desc: Check if Go code is formatted (useful for CI)
+    cmds:
+      - |
+        echo "🔍 Checking code formatting..."
+        if [ -n "$(gofmt -l .)" ]; then
+          echo "❌ Code is not formatted. Run 'task fmt' to fix."
+          gofmt -d .
+          exit 1
+        fi
+        echo "✅ Code is properly formatted"
+
+  vet:
+    desc: Run go vet to check for common errors
+    cmds:
+      - |
+        echo "🔍 Running go vet..."
+        go vet ./...
+        echo "✅ go vet passed"
+
+  lint:
+    desc: Run golangci-lint (if available)
+    cmds:
+      - |
+        if command -v golangci-lint &> /dev/null; then
+          echo "🔍 Running golangci-lint..."
+          golangci-lint run
+          echo "✅ Linting passed"
+        else
+          echo "⚠️  golangci-lint not found. Install it with:"
+          echo "   go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest"
+          echo ""
+          echo "Running go vet instead..."
+          go vet ./...
+        fi
+
+  # Module management tasks
+  mod:download:
+    desc: Download Go module dependencies
+    cmds:
+      - |
+        echo "📦 Downloading dependencies..."
+        go mod download
+        echo "✅ Dependencies downloaded"
+
+  mod:tidy:
+    desc: Tidy Go module dependencies
+    cmds:
+      - |
+        echo "🧹 Tidying dependencies..."
+        go mod tidy
+        echo "✅ Dependencies tidied"
+
+  mod:verify:
+    desc: Verify Go module dependencies
+    cmds:
+      - |
+        echo "🔍 Verifying dependencies..."
+        go mod verify
+        echo "✅ Dependencies verified"
+
+  mod:update:
+    desc: Update Go module dependencies
+    cmds:
+      - |
+        echo "⬆️  Updating dependencies..."
+        go get -u ./...
+        go mod tidy
+        echo "✅ Dependencies updated"
+
+  # Cleanup tasks
+  clean:
+    desc: Clean build artifacts and temporary files
+    cmds:
+      - |
+        echo "🧹 Cleaning..."
+        rm -rf {{.BIN_DIR}}
+        rm -f coverage.out coverage.html
+        go clean -cache
+        echo "✅ Cleaned"
+
+  clean:all:
+    desc: Clean everything including test cache
+    cmds:
+      - |
+        echo "🧹 Deep cleaning..."
+        rm -rf {{.BIN_DIR}}
+        rm -f coverage.out coverage.html
+        go clean -cache -testcache -modcache
+        echo "✅ Deep cleaned"
+
+  # Install development tools
+  tools:install:
+    desc: Install recommended development tools
+    cmds:
+      - |
+        echo "🛠️  Installing development tools..."
+        echo "Installing golangci-lint..."
+        go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest || true
+        echo "Installing air (auto-reload)..."
+        go install github.com/cosmtrek/air@latest || true
+        echo "✅ Development tools installed"
+        echo ""
+        echo "Note: Make sure $GOPATH/bin or $GOBIN is in your PATH"
+
+  # Health check
+  health:
+    desc: Check if the API is running and healthy (use PORT=3000 to check custom port)
+    vars:
+      PORT: '{{.PORT | default "8080"}}'
+    cmds:
+      - |
+        echo "🏥 Checking API health on port {{.PORT}}..."
+        if curl -f http://localhost:{{.PORT}}/health &>/dev/null; then
+          echo "✅ API is healthy"
+          curl -s http://localhost:{{.PORT}}/health | jq . || curl -s http://localhost:{{.PORT}}/health
+        else
+          echo "❌ API is not responding on port {{.PORT}}"
+          echo "   Make sure the server is running: task api:run PORT={{.PORT}}"
+          exit 1
+        fi
+
+  # Docker tasks
+  docker:build:
+    desc: Build Docker image for the backend API
+    vars:
+      IMAGE_NAME: '{{.IMAGE_NAME | default "backend-api"}}'
+      IMAGE_TAG: '{{.IMAGE_TAG | default "latest"}}'
+    cmds:
+      - |
+        echo "🐳 Building Docker image: {{.IMAGE_NAME}}:{{.IMAGE_TAG}}..."
+        docker build -t {{.IMAGE_NAME}}:{{.IMAGE_TAG}} .
+        echo "✅ Docker image built: {{.IMAGE_NAME}}:{{.IMAGE_TAG}}"
+
+  docker:run:
+    desc: Run the Docker container (use PORT=3000 to set custom port)
+    vars:
+      IMAGE_NAME: '{{.IMAGE_NAME | default "backend-api"}}'
+      IMAGE_TAG: '{{.IMAGE_TAG | default "latest"}}'
+      PORT: '{{.PORT | default "8080"}}'
+    cmds:
+      - |
+        echo "🐳 Running Docker container on port {{.PORT}}..."
+        docker run -p {{.PORT}}:8080 -e PORT=8080 --rm {{.IMAGE_NAME}}:{{.IMAGE_TAG}}
+
+  docker:run:detached:
+    desc: Run the Docker container in detached mode
+    vars:
+      IMAGE_NAME: '{{.IMAGE_NAME | default "backend-api"}}'
+      IMAGE_TAG: '{{.IMAGE_TAG | default "latest"}}'
+      PORT: '{{.PORT | default "8080"}}'
+      CONTAINER_NAME: '{{.CONTAINER_NAME | default "backend-api"}}'
+    cmds:
+      - |
+        echo "🐳 Running Docker container in detached mode on port {{.PORT}}..."
+        docker run -d -p {{.PORT}}:8080 -e PORT=8080 --name {{.CONTAINER_NAME}} {{.IMAGE_NAME}}:{{.IMAGE_TAG}}
+        echo "✅ Container running: {{.CONTAINER_NAME}}"
+        echo "   View logs: docker logs -f {{.CONTAINER_NAME}}"
+        echo "   Stop: docker stop {{.CONTAINER_NAME}}"
+
+  docker:stop:
+    desc: Stop the running Docker container
+    vars:
+      CONTAINER_NAME: '{{.CONTAINER_NAME | default "backend-api"}}'
+    cmds:
+      - |
+        echo "🛑 Stopping Docker container: {{.CONTAINER_NAME}}..."
+        docker stop {{.CONTAINER_NAME}} || echo "Container not running"
+        docker rm {{.CONTAINER_NAME}} || echo "Container not found"
+        echo "✅ Container stopped"
+
+  docker:logs:
+    desc: View Docker container logs
+    vars:
+      CONTAINER_NAME: '{{.CONTAINER_NAME | default "backend-api"}}'
+    cmds:
+      - docker logs -f {{.CONTAINER_NAME}}
+
+  docker:clean:
+    desc: Clean up Docker images and containers
+    vars:
+      IMAGE_NAME: '{{.IMAGE_NAME | default "backend-api"}}'
+    cmds:
+      - |
+        echo "🧹 Cleaning up Docker resources..."
+        docker ps -a --filter "ancestor={{.IMAGE_NAME}}" -q | xargs -r docker rm -f || true
+        docker images {{.IMAGE_NAME}} -q | xargs -r docker rmi -f || true
+        echo "✅ Docker resources cleaned"
+

@@ -16,6 +16,17 @@ infra/__pycache__/
 infra/.pulumi-backend.env
 .pulumi-backend.env
 
+## Go
+backend/api/bin/
+backend/api/*.exe
+backend/api/*.exe~
+backend/api/*.dll
+backend/api/*.so
+backend/api/*.dylib
+backend/api/*.test
+backend/api/coverage.txt
+backend/api/coverage.html
+
 # IDE
 .vscode/
 .idea/

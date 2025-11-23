@@ -4,15 +4,36 @@ Infrastructure and application monorepo on GCP using Pulumi, Python, and Go.
 
 ## 🚀 Quick Start
 
+### Local Development Setup
+
 ```bash
-# 1. Install tools
+# 1. Install mise (version manager)
 curl https://mise.run | sh
+
+# 2. Install all project tools (Python, Go, gcloud, Pulumi, etc.)
 mise trust && mise install
 
-# 2. Configure GCP and deploy
+# 3. Configure GCP project
 export GCP_PROJECT_ID=your-gcp-project
+
+# 4. Complete initialization (auth + bootstrap + setup)
 task init
 ```
+
+### CI/CD Setup (GitHub Actions)
+
+After local setup, configure CI/CD with Workload Identity Federation:
+
+```bash
+# Set your GitHub organization and repository
+export GITHUB_ORG=your-github-org
+export GITHUB_REPO=your-repo-name
+
+# Run WIF setup (one-time)
+task wif:setup
+```
+
+This will output the GitHub Actions workflow configuration to add to your `.github/workflows/deploy.yml`.
 
 **First time?** → Read the [Quick Start Guide](docs/QUICKSTART.md)
 
@@ -84,8 +105,14 @@ cloud-monorepo/
 │   ├── QUICKSTART.md             # Quick start guide
 │   └── PULUMI-GCP-BACKEND.md     # Detailed backend documentation
 │
+├── backend/                      # Backend applications
+│   └── api/                      # Go backend API
+│       ├── Taskfile.yml          # Backend API tasks
+│       ├── go.mod                # Go module
+│       └── main.go               # API entry point
+│
 ├── mise.toml                     # Tool configuration
-├── Taskfile.yml                  # Automated tasks
+├── Taskfile.yml                  # Automated tasks (includes backend/api)
 ├── .gitignore                    # Git exclusions
 │
 └── infra/                        # Pulumi infrastructure
@@ -170,6 +197,22 @@ pulumi config set --secret dbPassword "my-password"
 | `task pulumi:up` | Deploy infrastructure |
 | `task pulumi:destroy` | Destroy all resources |
 | `mise install` | Install tools (Python, Go, etc.) |
+
+### Backend API Commands
+
+All backend API tasks are namespaced under `api:`:
+
+| Command | Description |
+|---------|-------------|
+| `task api:run` | Run the Go backend API server |
+| `task api:build` | Build the backend API binary |
+| `task api:test` | Run all Go tests |
+| `task api:fmt` | Format Go code |
+| `task api:lint` | Run linting checks |
+| `task api:mod:tidy` | Tidy Go module dependencies |
+| `task api:health` | Check if API is running and healthy |
+
+See `task api: --list` for all available backend API tasks, or check [backend/api/README.md](backend/api/README.md) for detailed documentation.
 
 See more in [docs/QUICKSTART.md](docs/QUICKSTART.md)
 

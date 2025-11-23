@@ -12,6 +12,11 @@ vars:
 env:
   PULUMI_CONFIG_PASSPHRASE: ''  # We use GCP KMS instead
 
+includes:
+  api:
+    taskfile: ./backend/api/Taskfile.yml
+    dir: ./backend/api
+
 tasks:
   # Help and documentation
   default:
@@ -321,7 +326,7 @@ tasks:
 
   # GCP Authentication
   gcp:auth:
-    desc: Authenticate with GCP
+    desc: Authenticate with GCP (for local development)
     cmds:
       - |
         gcloud auth login
